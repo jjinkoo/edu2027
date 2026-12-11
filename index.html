@@ -20,14 +20,11 @@
   header small{display:block;opacity:.85;font-size:12px}
   header h1{margin:0;font-size:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   header>div{min-width:0;flex:1}
-  header a.go{flex:none;color:#fff;font-size:13px;text-decoration:none;border:1px solid rgba(255,255,255,.7);border-radius:999px;padding:5px 10px;white-space:nowrap}
-  #help{position:absolute;left:12px;right:12px;bottom:12px;display:flex;align-items:center;gap:10px;justify-content:space-between;background:#fff;border:1px solid #e9d5ff;border-radius:12px;padding:12px 14px;box-shadow:0 6px 24px rgba(91,33,182,.18);font-size:14px}
-  #help a{flex:none;padding:8px 14px}
   @media (max-width:480px){header h1{font-size:15px}}
   #wrap{position:relative;height:calc(100% - 56px)}
   iframe{border:0;width:100%;height:100%;display:block;background:#fff}
   .state{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:24px;text-align:center;background:#f7f4fb}
-  .hidden,#help.hidden{display:none}
+  .hidden{display:none}
   button,a.btn{border:0;border-radius:8px;padding:10px 18px;font-size:15px;background:#7c3aed;color:#fff;text-decoration:none;cursor:pointer}
   .spin{width:36px;height:36px;border:4px solid #e9d5ff;border-top-color:#7c3aed;border-radius:50%;animation:s 1s linear infinite}
   @keyframes s{to{transform:rotate(360deg)}}
@@ -37,13 +34,11 @@
 <header>
   <img src="icon-192.png" alt="">
   <div><small>여수여성인력개발센터</small><h1>2027 여수시 창업준비교육 교육생 모집</h1></div>
-  <a class="go" id="goTop" target="_top">바로 열기</a>
 </header>
 <div id="wrap">
   <iframe id="app" title="2027 여수시 창업준비교육 교육생 모집" allow="clipboard-write"></iframe>
   <div id="loading" class="state"><div class="spin"></div><p>모집 안내를 불러오는 중입니다…</p></div>
-  <div id="slow" class="state hidden"><p>화면이 늦게 열리고 있어요.<br>아래 버튼을 누르면 바로 열려요.</p><a class="btn" id="openNew" target="_top">바로 열기</a></div>
-  <div id="help" class="hidden"><span>화면이 안 보이나요?</span><a class="btn" id="openHelp" target="_top">바로 열기</a></div>
+  <div id="slow" class="state hidden"><p>화면이 늦게 열리고 있어요.<br>잠시 뒤 다시 시도해 주세요.</p><button onclick="load()">다시 시도</button></div>
   <div id="offline" class="state hidden"><p>인터넷 연결을 확인해 주세요.</p><button onclick="load()">다시 시도</button></div>
 </div>
 <script>
@@ -51,28 +46,23 @@
   var APP_URL = "https://script.google.com/macros/s/AKfycbwKZvg_xXivBJfwPdf2h_GgyHfB5siOjvk_nICzujSGrxcMX9CnKuzOmDcVujZ0CxgRuQ/exec";
   var $ = function(id){return document.getElementById(id)};
   var timer, readyTimer, ready = false;
-  ["openNew","openHelp","goTop"].forEach(function(k){ $(k).href = APP_URL; });
   function show(id){["loading","slow","offline"].forEach(function(k){$(k).classList.toggle("hidden",k!==id)})}
-  function help(on){ $("help").classList.toggle("hidden", !on); }
   function load(){
     if(!navigator.onLine){show("offline");return}
-    ready = false; help(false);
+    ready = false;
     show("loading");
     clearTimeout(timer); clearTimeout(readyTimer);
     timer = setTimeout(function(){ if(!ready) show("slow") }, 12000);
     $("app").src = APP_URL;
   }
-  // 구글 화면이 다 뜨면 접수 화면이 "ready" 신호를 보냅니다. 신호가 없으면 '바로 열기' 안내를 띄웁니다.
+  // 구글 화면이 다 뜨면 접수 화면이 "ready" 신호를 보냅니다.
   window.addEventListener("message", function(e){
     var d = e.data && e.data.edu2027;
-    if(d === "ready"){ ready = true; clearTimeout(timer); clearTimeout(readyTimer); show(null); help(false); }
-    else if(d === "fail"){ help(true); }
+    if(d === "ready"){ ready = true; clearTimeout(timer); clearTimeout(readyTimer); show(null); }
   });
   $("app").addEventListener("load", function(){
     if(!$("app").src) return;
     clearTimeout(timer); show(null);
-    clearTimeout(readyTimer);
-    readyTimer = setTimeout(function(){ if(!ready) help(true) }, 9000);
   });
   window.addEventListener("offline", function(){show("offline")});
   window.addEventListener("online", load);
